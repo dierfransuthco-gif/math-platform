@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NIS English 7th Grade</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Главный экран (Каталог) -->
+    <div id="homeView">
+        <header class="hero">
+            <div class="logo">NIS English Hub</div>
+            <div class="author-tag">created by TimurAbdalimov</div>
+            <div class="hero-content">
+                <h1>Английский язык — 7 класс НИШ</h1>
+                <p>Учебные материалы, лексика, грамматика и тесты по четвертям</p>
+                <button class="btn-start" onclick="scrollToCatalog()">Начать изучать</button>
+            </div>
+        </header>
+
+        <main class="container" id="catalog">
+            <h2>Выберите тему и четверть</h2>
+
+            <div class="filters">
+                <div class="filter-group">
+                    <span class="filter-label">Язык обучения:</span>
+                    <button class="btn-filter active" onclick="setLanguage('ru')">Русский</button>
+                    <button class="btn-filter" onclick="setLanguage('kk')">Қазақша</button>
+                </div>
+
+                <div class="filter-group">
+                    <span class="filter-label">Четверть:</span>
+                    <button class="btn-filter active" onclick="filterTerm('all')">Все</button>
+                    <button class="btn-filter" onclick="filterTerm('1')">1-я четверть</button>
+                    <button class="btn-filter" onclick="filterTerm('2')">2-я четверть</button>
+                    <button class="btn-filter" onclick="filterTerm('3')">3-я четверть</button>
+                    <button class="btn-filter" onclick="filterTerm('4')">4-я четверть</button>
+                </div>
+            </div>
+
+            <div class="cards-grid" id="cardsGrid"></div>
+        </main>
+    </div>
+
+    <!-- Страница Урока / Модуля (Полноэкранный режим) -->
+    <div id="lessonView" class="lesson-view" style="display: none;">
+        <div class="lesson-header">
+            <button class="btn-back" onclick="closeLesson()">← Назад к списку тем</button>
+            <h2 id="lessonTitle">Название темы</h2>
+        </div>
+
+        <!-- Навигация по шагам урока -->
+        <div class="steps-nav">
+            <button class="step-btn active" onclick="switchStep(1)">1. Фразы</button>
+            <button class="step-btn" onclick="switchStep(2)">2. 10 Слов</button>
+            <button class="step-btn" onclick="switchStep(3)">3. Тест (10 вопросов)</button>
+            <button class="step-btn" onclick="switchStep(4)">4. Speaking Practice</button>
+        </div>
+
+        <div class="container lesson-container">
+            <!-- Шаг 1: Фразы -->
+            <div id="step1" class="step-content">
+                <h3>📌 3 Key Phrases (3 ключевые фразы)</h3>
+                <ul id="phrasesContent" class="phrases-list"></ul>
+            </div>
+
+            <!-- Шаг 2: 10 Слов -->
+            <div id="step2" class="step-content" style="display: none;">
+                <h3>📚 10 Target Vocabulary (10 новых слов)</h3>
+                <div id="wordsContent" class="words-list"></div>
+            </div>
+
+            <!-- Шаг 3: 10 Вопросов -->
+            <div id="step3" class="step-content" style="display: none;">
+                <h3>📝 Assessment (10 вопросов для оценивания)</h3>
+                <div id="quizContent"></div>
+            </div>
+
+            <!-- Шаг 4: Speaking Practice -->
+            <div id="step4" class="step-content" style="display: none;">
+                <h3>🗣️ AI Speaking Practice (Практика говорения)</h3>
+                <p class="speaking-task"><strong>Question:</strong> <span id="speakingPromptText"></span></p>
+                
+                <div class="descriptors-box">
+                    <h4>📋 Descriptors (Дескрипторы оценивания):</h4>
+                    <ul>
+                        <li>✅ Use at least 1 linking word (e.g. <em>because, however, moreover, for example</em>)</li>
+                        <li>✅ Use target vocabulary from this unit</li>
+                        <li>✅ Give a complete answer with an example</li>
+                    </ul>
+                </div>
+
+                <!-- Управление записью -->
+                <div class="speech-controls" style="margin-top: 20px;">
+                    <button id="recordBtn" class="btn-start" style="background-color: #28a745; color: white;" onclick="toggleSpeech()">🎙️ Speak (Начать говорить)</button>
+                    <button id="checkBtn" class="btn-start" style="background-color: #8b5a2b; color: white; margin-left: 10px;" onclick="checkSpeechWithAI()">🤖 Проверить через AI</button>
+                </div>
+
+                <!-- Прослушивание своей записи -->
+                <div id="audioPlayerContainer" style="display: none; margin-top: 15px; background: #fdfbf7; padding: 12px; border-radius: 8px; border: 1px solid #e2d8c3;">
+                    <p style="margin-bottom: 5px;"><strong>🎧 Ваша запись (прослушайте перед отправкой):</strong></p>
+                    <audio id="userAudioPlayer" controls style="width: 100%; height: 40px;"></audio>
+                </div>
+
+                <!-- Распознанный текст -->
+                <div style="margin-top: 15px;">
+                    <p><strong>Распознанный текст:</strong></p>
+                    <textarea id="speechOutput" placeholder="Ваша речь появится здесь после нажатия 'Speak'..." style="width: 100%; height: 80px; padding: 10px; border-radius: 8px; border: 1px solid #ccc; font-family: inherit; margin-top: 5px;"></textarea>
+                </div>
+
+                <!-- Отчет ИИ -->
+                <div id="aiFeedbackBox" style="display: none; margin-top: 20px; padding: 15px; background: #fff; border-radius: 8px; border: 1px solid #28a745;">
+                    <h4 style="color: #28a745; margin-bottom: 10px;">🤖 Отчет AI-Проверки:</h4>
+                    <div id="aiFeedbackContent"></div>
+                </div>
+            </div>
+
+            <!-- Кнопки Навигации -->
+            <div class="step-controls">
+                <button id="prevStepBtn" class="btn-filter" onclick="changeStep(-1)" style="display: none;">← Предыдущий шаг</button>
+                <button id="nextStepBtn" class="btn-start" onclick="changeStep(1)">Следующий шаг →</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
